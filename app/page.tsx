@@ -4,16 +4,16 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Account, Client, ID, Permission, Query, Role, TablesDB } from "appwrite";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity, ArrowRight, BarChart3, تقویمDays, Check, CheckCheck, ChevronDown,
+  Activity, ArrowRight, BarChart3, CalendarDays, Check, CheckCheck, ChevronDown,
   CircleHelp, Command, Flame, Flower2, Focus, Gauge, Goal, Leaf, LogOut,
-  Moon, Plus, Search, تنظیمات2, ShieldCheck, Sparkles, Sun, Target, Trash2,
+  Moon, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, Target, Trash2,
   TrendingUp, Trophy, X, Zap
 } from "lucide-react";
 
 const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1";
 const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "";
 const databaseId = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "classshare-db";
-const عادتTable = "hf_habits";
+const habitsTable = "hf_habits";
 const logsTable = "hf_logs";
 const goalsTable = "hf_goals";
 const clientReady = Boolean(projectId);
@@ -26,8 +26,8 @@ type Log = { $id: string; habit_id: string; log_date: string; status: "done" | "
 type User = { $id: string; name?: string; email?: string };
 
 const today = () => new Date().toLocaleDateString("en-CA");
-const روز = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
-const navItems = [{ label: "نمای کلی", Icon: Gauge }, { label: "عادت‌های من", Icon: CheckCheck }, { label: "تقویم", Icon: تقویمDays }, { label: "گزارش‌ها", Icon: BarChart3 }, { label: "هدف‌ها", Icon: Target }];
+const days = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+const navItems = [{ label: "نمای کلی", Icon: Gauge }, { label: "عادت‌های من", Icon: CheckCheck }, { label: "تقویم", Icon: CalendarDays }, { label: "گزارش‌ها", Icon: BarChart3 }, { label: "هدف‌ها", Icon: Target }];
 const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d.toLocaleDateString("en-CA"); });
 
 export default function Home() {
@@ -52,7 +52,7 @@ export default function Home() {
   async function loadData(current: User) {
     if (!clientReady) return;
     const [h, l] = await Promise.all([
-      tables.listRows({ databaseId, tableId: عادتTable, queries: [Query.equal("owner_id", current.$id), Query.equal("is_archived", false), Query.limit(100)] }),
+      tables.listRows({ databaseId, tableId: habitsTable, queries: [Query.equal("owner_id", current.$id), Query.equal("is_archived", false), Query.limit(100)] }),
       tables.listRows({ databaseId, tableId: logsTable, queries: [Query.equal("owner_id", current.$id), Query.limit(300)] }),
     ]);
     setHabits(h.rows as unknown as Habit[]);
@@ -64,9 +64,9 @@ export default function Home() {
     account.get().then(async (u) => { setUser(u as User); await loadData(u as User); }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
-  const انجام‌شدهToday = logs.filter(l => l.log_date === today() && l.status === "done").length;
-  const completion = عادت.length ? Math.round((doneToday / عادت.length) * 100) : 0;
-  const visibleHabits = عادت.filter(h => h.title.toLowerCase().includes(search.toLowerCase()));
+  const doneToday = logs.filter(l => l.log_date === today() && l.status === "done").length;
+  const completion = habits.length ? Math.round((doneToday / habits.length) * 100) : 0;
+  const visibleHabits = habits.filter(h => h.title.toLowerCase().includes(search.toLowerCase()));
   const weekStats = useMemo(() => week.map(date => logs.filter(l => l.log_date === date && l.status === "done").length), [logs]);
   const streak = useMemo(() => {
     let count = 0; const cursor = new Date();
@@ -80,7 +80,7 @@ export default function Home() {
       if (authMode === "signup") {
         await account.create({ userId: ID.unique(), email: email.trim().toLowerCase(), password, name: name.trim() || email.split("@")[0] });
       }
-      await account.createEmailرمز عبورSession({ email: email.trim().toLowerCase(), password });
+      await account.createEmailPasswordSession({ email: email.trim().toLowerCase(), password });
       const u = await account.get();
       setUser(u as User);
       try { await loadData(u as User); }
@@ -100,12 +100,12 @@ export default function Home() {
     e.preventDefault(); if (!user || !habitTitle.trim()) return; setBusy(true); setError("");
     try {
       await tables.createRow({
-        databaseId, tableId: عادتTable, rowId: ID.unique(),
+        databaseId, tableId: habitsTable, rowId: ID.unique(),
         data: { owner_id: user.$id, title: habitTitle.trim(), description: habitDescription.trim(), habit_type: habitType, icon: habitType === "build" ? "sparkles" : "leaf", color: habitType === "build" ? "violet" : "mint", schedule_days: [0,1,2,3,4,5,6], is_archived: false, created_at: new Date().toISOString() },
         permissions: [Permission.read(Role.user(user.$id)), Permission.update(Role.user(user.$id)), Permission.delete(Role.user(user.$id))],
       });
       await loadData(user); setHabitTitle(""); setHabitDescription(""); setModal(false);
-    } catch (err) { setError(err instanceof Error ? err.message : "Could not save this habit."); }
+    } catch (err) { setError(err instanceof Error ? err.message : "ذخیرهٔ عادت انجام نشد."); }
     finally { setBusy(false); }
   }
 
@@ -117,14 +117,14 @@ export default function Home() {
       if (existing) await tables.updateRow({ databaseId, tableId: logsTable, rowId: existing.$id, data });
       else await tables.createRow({ databaseId, tableId: logsTable, rowId: ID.unique(), data: { ...data, created_at: new Date().toISOString() }, permissions: [Permission.read(Role.user(user.$id)), Permission.update(Role.user(user.$id)), Permission.delete(Role.user(user.$id))] });
       await loadData(user);
-    } catch (err) { setError(err instanceof Error ? err.message : "Could not save your check-in."); }
+    } catch (err) { setError(err instanceof Error ? err.message : "ثبت وضعیت عادت انجام نشد."); }
     finally { setBusy(false); }
   }
 
   async function archiveHabit(habit: Habit) {
     if (!user) return;
-    try { await tables.updateRow({ databaseId, tableId: عادتTable, rowId: habit.$id, data: { is_archived: true } }); await loadData(user); }
-    catch (err) { setError(err instanceof Error ? err.message : "Could not archive habit."); }
+    try { await tables.updateRow({ databaseId, tableId: habitsTable, rowId: habit.$id, data: { is_archived: true } }); await loadData(user); }
+    catch (err) { setError(err instanceof Error ? err.message : "بایگانی عادت انجام نشد."); }
   }
 
   async function logout() { try { await account.deleteSession({ sessionId: "current" }); } finally { setUser(null); setHabits([]); setLogs([]); } }
@@ -159,35 +159,35 @@ export default function Home() {
       <div className="workspace-pill"><div className="workspace-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div><div><b>فضای من</b><small>فضای شخصی</small></div><ChevronDown size={14}/></div>
       <div className="nav-label">محیط کار</div>
       <nav className="side-nav">
-        {navItems.map(({label,Icon}) => <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={()=>setActive(label)}><Icon size={17}/>{label}{label === "My عادت" && <span className="nav-count">{habits.length}</span>}</button>)}
+        {navItems.map(({label,Icon}) => <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={()=>setActive(label)}><Icon size={17}/>{label}{label === "عادت‌های من" && <span className="nav-count">{habits.length}</span>}</button>)}
       </nav>
       <div className="nav-label bottom-label">تنظیمات</div>
       <button className="nav-item" onClick={()=>setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}ظاهر</button>
-      <button className="nav-item" onClick={()=>setError("تنظیمات are coming soon.")}><تنظیمات2 size={17}/>تنظیمات</button>
-      <div className="sidebar-bottom"><div className="mini-card"><div className="mini-card-icon"><Zap size={16}/></div><b>ریتم خودت را حفظ کن</b><p>قدم‌های کوچک روی هم جمع می‌شوند. امروز حاضر باش.</p><div className="mini-progress"><span style={{width: completion+"%"}}/></div></div><button className="profile-row" onClick={logout}><div className="profile-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div><div className="profile-info"><b>{user.name || "Your account"}</b><small>{user.email}</small></div><LogOut size={16}/></button></div>
+      <button className="nav-item" onClick={()=>setError("تنظیمات are coming soon.")}><Settings2 size={17}/>تنظیمات</button>
+      <div className="sidebar-bottom"><div className="mini-card"><div className="mini-card-icon"><Zap size={16}/></div><b>ریتم خودت را حفظ کن</b><p>قدم‌های کوچک روی هم جمع می‌شوند. امروز حاضر باش.</p><div className="mini-progress"><span style={{width: completion+"%"}}/></div></div><button className="profile-row" onClick={logout}><div className="profile-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div><div className="profile-info"><b>{user.name || "حساب کاربری"}</b><small>{user.email}</small></div><LogOut size={16}/></button></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div className="crumb">محیط کار <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="date-chip"><تقویمDays size={15}/>{new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div><button className="icon-btn" onClick={()=>setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><div className="top-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div></div></header>
+      <header className="topbar"><div className="crumb">محیط کار <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="date-chip"><CalendarDays size={15}/>{new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div><button className="icon-btn" onClick={()=>setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><div className="top-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div></div></header>
       <div className="content-wrap">
         {error && <div className="toast-error">{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
         <AnimatePresence mode="wait">
           <motion.div key={active} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.2}}>
-            <div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot"/> فضای رشد شخصی شما</div><h1>{active === "نمای کلی" ? <>خوش آمدی، <em>{(user.name || "friend").split(" ")[0]}.</em></> : active}</h1><p>{active === "نمای کلی" ? "هر روز فرصتی تازه برای پایبندی به قول‌هایی است که به خودت داده‌ای." : "هر روز، قدمی برای ساختن یک روند پایدار."}</p></div><button className="primary-btn" onClick={()=>setModal(true)}><Plus size={17}/> عادت جدید</button></div>
+            <div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot"/> فضای رشد شخصی شما</div><h1>{active === "نمای کلی" ? <>خوش آمدی، <em>{(user.name || "دوست من").split(" ")[0]}.</em></> : active}</h1><p>{active === "نمای کلی" ? "هر روز فرصتی تازه برای پایبندی به قول‌هایی است که به خودت داده‌ای." : "هر روز، قدمی برای ساختن یک روند پایدار."}</p></div><button className="primary-btn" onClick={()=>setModal(true)}><Plus size={17}/> عادت جدید</button></div>
             {active === "نمای کلی" && <>
               <div className="stats-grid">
-                <div className="stat-card glass-panel"><div className="stat-top"><span>پیشرفت امروز</span><div className="stat-icon violet"><Activity size={17}/></div></div><div className="stat-value">{completion}<small>%</small></div><div className="stat-foot"><span>{doneToday} of {habits.length} عادت completed</span><span className="trend"><TrendingUp size={13}/> Today</span></div><div className="stat-line"><span style={{width:completion+"%"}}/></div></div>
+                <div className="stat-card glass-panel"><div className="stat-top"><span>پیشرفت امروز</span><div className="stat-icon violet"><Activity size={17}/></div></div><div className="stat-value">{completion}<small>%</small></div><div className="stat-foot"><span>{doneToday} از {habits.length} عادت انجام‌شده</span><span className="trend"><TrendingUp size={13}/> امروز</span></div><div className="stat-line"><span style={{width:completion+"%"}}/></div></div>
                 <div className="stat-card glass-panel"><div className="stat-top"><span>تداوم فعلی</span><div className="stat-icon orange"><Flame size={17}/></div></div><div className="stat-value">{streak}<small> روز</small></div><div className="stat-foot"><span>به مسیرت ادامه بده</span><span className="trend orange-text">در مسیر</span></div><div className="stat-line orange-line"><span style={{width:Math.min(streak*12,100)+"%"}}/></div></div>
                 <div className="stat-card glass-panel"><div className="stat-top"><span>عادت‌های فعال</span><div className="stat-icon mint"><Leaf size={17}/></div></div><div className="stat-value">{habits.length}<small> عادت</small></div><div className="stat-foot"><span>عادت‌هایی که پرورش می‌دهی</span><span className="trend mint-text"><Sparkles size={13}/> در حال رشد</span></div><div className="stat-line mint-line"><span style={{width:Math.min(habits.length*15,100)+"%"}}/></div></div>
               </div>
               <div className="dashboard-grid">
-                <section className="panel glass-panel habit-panel"><div className="panel-head"><div><h3>Today's عادت</h3><p>موفقیت‌های کوچک امروزت</p></div><button className="text-btn" onClick={()=>setActive("My عادت")}>مشاهدهٔ همه <ArrowRight size={14}/></button></div>
-                  {habits.length === 0 ? <div className="empty-state"><div className="empty-icon"><Flower2 size={24}/></div><b>مسیر تو با یک عادت آغاز می‌شود</b><p>یک کار کوچک انتخاب کن که می‌خواهی به‌طور پیوسته انجامش دهی.</p><button className="secondary-btn" onClick={()=>setModal(true)}><Plus size={15}/> اولین عادتت را اضافه کن</button></div> : <div className="habit-list">{habits.slice(0,6).map(h=>{const log=logs.find(l=>l.habit_id===h.$id&&l.log_date===today());return <div className="habit-row" key={h.$id}><div className={"habit-symbol "+(h.habit_type==="build"?"symbol-violet":"symbol-mint")}>{h.habit_type==="build"?<Sparkles size={17}/>:<Leaf size={17}/>}</div><div className="habit-main"><b>{h.title}</b><small>{h.description || (h.habit_type==="build"?"ساخت یک عادت مثبت":"تغییری آگاهانه")}</small></div><span className={"habit-tag "+(h.habit_type==="build"?"tag-violet":"tag-mint")}>{h.habit_type==="build"?"ساخت":"ترک"}</span><button disabled={busy} className={log?.status==="done"?"check-btn checked":"check-btn"} onClick={()=>markHabit(h,"done")} title={log?.status==="done"?"Completed":"Mark complete"}>{log?.status==="done"?<Check size={17}/>:<span/>}</button></div>})}</div>}
+                <section className="panel glass-panel habit-panel"><div className="panel-head"><div><h3>Today's عادت</h3><p>موفقیت‌های کوچک امروزت</p></div><button className="text-btn" onClick={()=>setActive("عادت‌های من")}>مشاهدهٔ همه <ArrowRight size={14}/></button></div>
+                  {habits.length === 0 ? <div className="empty-state"><div className="empty-icon"><Flower2 size={24}/></div><b>مسیر تو با یک عادت آغاز می‌شود</b><p>یک کار کوچک انتخاب کن که می‌خواهی به‌طور پیوسته انجامش دهی.</p><button className="secondary-btn" onClick={()=>setModal(true)}><Plus size={15}/> اولین عادتت را اضافه کن</button></div> : <div className="habit-list">{habits.slice(0,6).map(h=>{const log=logs.find(l=>l.habit_id===h.$id&&l.log_date===today());return <div className="habit-row" key={h.$id}><div className={"habit-symbol "+(h.habit_type==="build"?"symbol-violet":"symbol-mint")}>{h.habit_type==="build"?<Sparkles size={17}/>:<Leaf size={17}/>}</div><div className="habit-main"><b>{h.title}</b><small>{h.description || (h.habit_type==="build"?"ساخت یک عادت مثبت":"تغییری آگاهانه")}</small></div><span className={"habit-tag "+(h.habit_type==="build"?"tag-violet":"tag-mint")}>{h.habit_type==="build"?"ساخت":"ترک"}</span><button disabled={busy} className={log?.status==="done"?"check-btn checked":"check-btn"} onClick={()=>markHabit(h,"done")} title={log?.status==="done"?"انجام‌شده":"ثبت انجام عادت"}>{log?.status==="done"?<Check size={17}/>:<span/>}</button></div>})}</div>}
                 </section>
                 <section className="panel glass-panel week-panel"><div className="panel-head"><div><h3>هفتهٔ تو</h3><p>کم‌کم، روزبه‌روز</p></div><div className="week-icon"><BarChart3 size={17}/></div></div><div className="week-bars">{weekStats.map((n,i)=><div className="week-col" key={week[i]}><div className="bar-track"><motion.div initial={{height:0}} animate={{height:Math.max(n*22, n?18:4)+"px"}} className="bar-fill"/></div><span>{days[new Date(week[i]+"T12:00:00").getDay()]}</span></div>)}</div><div className="week-legend"><span><i/> ثبت‌های انجام‌شده</span><b>{weekStats.reduce((a,b)=>a+b,0)} <small>این هفته</small></b></div></section>
               </div>
               <section className="quote-strip glass-panel"><div className="quote-mark">“</div><div><b>پیوستگی در لحظه‌های معمولی ساخته می‌شود.</b><p>لازم نیست روزی بی‌نقص داشته باشی؛ فقط یک قدم آگاهانه بردار.</p></div><div className="quote-spark"><Sparkles size={20}/></div></section>
             </>}
-            {active === "My عادت" && <section className="panel glass-panel full-panel"><div className="panel-head"><div><h3>All عادت</h3><p>هر روال با یک انتخاب آغاز می‌شود.</p></div><div className="search-box"><Search size={15}/><input placeholder="جست‌وجوی عادت…" value={search} onChange={e=>setSearch(e.target.value)}/></div></div>{visibleHabits.length===0?<div className="empty-state"><div className="empty-icon"><Flower2 size={24}/></div><b>No عادت yet</b><p>برای ساختن روزت، یک عادت اضافه کن.</p><button className="secondary-btn" onClick={()=>setModal(true)}><Plus size={15}/> ساخت عادت</button></div>:<div className="habit-list">{visibleHabits.map(h=><div className="habit-row" key={h.$id}><div className={"habit-symbol "+(h.habit_type==="build"?"symbol-violet":"symbol-mint")}>{h.habit_type==="build"?<Sparkles size={17}/>:<Leaf size={17}/>}</div><div className="habit-main"><b>{h.title}</b><small>{h.description || "A little progress every day"}</small></div><span className={"habit-tag "+(h.habit_type==="build"?"tag-violet":"tag-mint")}>{h.habit_type==="build"?"ساخت":"ترک"}</span><button disabled={busy} className={logs.some(l=>l.habit_id===h.$id&&l.log_date===today()&&l.status==="done")?"check-btn checked":"check-btn"} onClick={()=>markHabit(h,"done")}><Check size={17}/></button>{h.habit_type==="break" && <button className="text-btn" onClick={()=>markHabit(h,"slip")}>لغزش</button>}<button className="icon-btn subtle" onClick={()=>archiveHabit(h)} title="بایگانی عادت"><Trash2 size={15}/></button></div>)}</div>}</section>}
+            {active === "عادت‌های من" && <section className="panel glass-panel full-panel"><div className="panel-head"><div><h3>All عادت</h3><p>هر روال با یک انتخاب آغاز می‌شود.</p></div><div className="search-box"><Search size={15}/><input placeholder="جست‌وجوی عادت…" value={search} onChange={e=>setSearch(e.target.value)}/></div></div>{visibleHabits.length===0?<div className="empty-state"><div className="empty-icon"><Flower2 size={24}/></div><b>No عادت yet</b><p>برای ساختن روزت، یک عادت اضافه کن.</p><button className="secondary-btn" onClick={()=>setModal(true)}><Plus size={15}/> ساخت عادت</button></div>:<div className="habit-list">{visibleHabits.map(h=><div className="habit-row" key={h.$id}><div className={"habit-symbol "+(h.habit_type==="build"?"symbol-violet":"symbol-mint")}>{h.habit_type==="build"?<Sparkles size={17}/>:<Leaf size={17}/>}</div><div className="habit-main"><b>{h.title}</b><small>{h.description || "هر روز، قدمی کوچک به‌سوی پیشرفت."}</small></div><span className={"habit-tag "+(h.habit_type==="build"?"tag-violet":"tag-mint")}>{h.habit_type==="build"?"ساخت":"ترک"}</span><button disabled={busy} className={logs.some(l=>l.habit_id===h.$id&&l.log_date===today()&&l.status==="done")?"check-btn checked":"check-btn"} onClick={()=>markHabit(h,"done")}><Check size={17}/></button>{h.habit_type==="break" && <button className="text-btn" onClick={()=>markHabit(h,"slip")}>لغزش</button>}<button className="icon-btn subtle" onClick={()=>archiveHabit(h)} title="بایگانی عادت"><Trash2 size={15}/></button></div>)}</div>}</section>}
             {active === "تقویم" && <section className="panel glass-panel full-panel"><div className="panel-head"><div><h3>Last seven روز</h3><p>نمایی ساده از ثبت‌های روزانهٔ تو.</p></div></div><div className="calendar-grid">{week.map(date=><div className="calendar-day" key={date}><span>{new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"short"})}</span><b>{new Date(date+"T12:00:00").getDate()}</b><div className="calendar-dots">{logs.filter(l=>l.log_date===date&&l.status==="done").slice(0,5).map(l=><i key={l.$id}/>)}</div><small>{logs.filter(l=>l.log_date===date&&l.status==="done").length} انجام‌شده</small></div>)}</div></section>}
             {active === "گزارش‌ها" && <div className="stats-grid"><div className="stat-card glass-panel"><div className="stat-top"><span>Check-ins این هفته</span><div className="stat-icon violet"><CheckCheck size={17}/></div></div><div className="stat-value">{weekStats.reduce((a,b)=>a+b,0)}</div><div className="stat-foot"><span>موارد انجام‌شده</span></div></div><div className="stat-card glass-panel"><div className="stat-top"><span>بهترین روز</span><div className="stat-icon mint"><Trophy size={17}/></div></div><div className="stat-value">{Math.max(0,...weekStats)}</div><div className="stat-foot"><span>بیشترین ثبت در یک روز</span></div></div><div className="stat-card glass-panel"><div className="stat-top"><span>عادت‌های فعال</span><div className="stat-icon orange"><Target size={17}/></div></div><div className="stat-value">{habits.length}</div><div className="stat-foot"><span>عادت‌های برنامه‌ات</span></div></div></div>}
             {active === "هدف‌ها" && <section className="panel glass-panel full-panel"><div className="panel-head"><div><h3>هدف‌ها</h3><p>نگاهت را به تصویر بزرگ‌تر حفظ کن.</p></div></div><div className="empty-state"><div className="empty-icon"><Goal size={24}/></div><b>برای هدف‌های بزرگ‌تر جا باز کن</b><p>Goal planning is coming in the next update. Your عادت are the building blocks.</p></div></section>}
