@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Account, Client, ID, Permission, Query, Role, TablesDB } from "appwrite";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -74,7 +74,7 @@ export default function Home() {
     return count;
   }, [logs]);
 
-  async function submitAuth(e: React.FormEvent) {
+  async function submitAuth(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     try {
       if (authMode === "signup") await account.create({ userId: ID.unique(), email, password, name: name.trim() || email.split("@")[0] });
