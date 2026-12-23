@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Account, ID, Permission, Query, Role, TablesDB } from "appwrite";
+import { Account, Client, ID, Permission, Query, Role, TablesDB } from "appwrite";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, ArrowRight, BarChart3, CalendarDays, Check, CheckCheck, ChevronDown,
@@ -17,8 +17,9 @@ const habitsTable = "hf_habits";
 const logsTable = "hf_logs";
 const goalsTable = "hf_goals";
 const clientReady = Boolean(projectId);
-const account = new Account((() => { const { Client } = require("appwrite"); return new Client().setEndpoint(endpoint).setProject(projectId); })());
-const tables = new TablesDB((() => { const { Client } = require("appwrite"); return new Client().setEndpoint(endpoint).setProject(projectId); })());
+const appwriteClient = new Client().setEndpoint(endpoint).setProject(projectId || "missing-project-id");
+const account = new Account(appwriteClient);
+const tables = new TablesDB(appwriteClient);
 
 type Habit = { $id: string; title: string; description?: string; habit_type: "build" | "break"; icon?: string; color?: string; schedule_days?: number[]; is_archived?: boolean; created_at: string };
 type Log = { $id: string; habit_id: string; log_date: string; status: "done" | "missed" | "slip"; note?: string };
