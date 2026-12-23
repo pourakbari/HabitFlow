@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HabitFlow — Build your better days",
-  description: "A calm, beautifully focused space to build habits and make progress.",
+  title: "هبیت‌فلو — عادت‌های بهتر، روزهای بهتر",
+  description: "فضایی آرام و متمرکز برای ساخت عادت‌ها و پیشرفت روزانه.",
   applicationName: "HabitFlow",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="fa" dir="rtl"><body>{children}</body></html>;
 }
