@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: habitflow-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://habitflow.vercel.app
