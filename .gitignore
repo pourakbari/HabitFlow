@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.*.local
+.vercel
+__pycache__
+*.py[cod]
