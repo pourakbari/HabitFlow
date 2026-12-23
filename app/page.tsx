@@ -26,7 +26,7 @@ type Log = { $id: string; habit_id: string; log_date: string; status: "done" | "
 type User = { $id: string; name?: string; email?: string };
 
 const today = () => new Date().toLocaleDateString("en-CA");
-const days = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+const days = ["ی", "د", "س", "چ", "پ", "ج", "ش"];
 const navItems = [{ label: "نمای کلی", Icon: Gauge }, { label: "عادت‌های من", Icon: CheckCheck }, { label: "تقویم", Icon: CalendarDays }, { label: "گزارش‌ها", Icon: BarChart3 }, { label: "هدف‌ها", Icon: Target }];
 const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d.toLocaleDateString("en-CA"); });
 
