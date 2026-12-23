@@ -133,7 +133,7 @@ export default function Home() {
 
   if (!user) return <main className={dark ? "auth-page dark" : "auth-page light"}>
     <div className="auth-orb orb-one"/><div className="auth-orb orb-two"/>
-    <nav className="auth-nav"><div className="brand"><div className="brand-mark"><Sparkles size={18}/></div><span>habitflow</span></div><button className="theme-toggle" onClick={() => setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button></nav>
+    <nav className="auth-nav"><div className="brand"><div className="brand-mark"><Sparkles size={18}/></div><span>habitflow</span></div><span className="creator-credit">ساخته شده توسط <a href="https://parsapourakbari.ir" target="_blank" rel="noopener noreferrer">پارسا پوراکبری</a></span><button className="theme-toggle" onClick={() => setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button></nav>
     <section className="auth-layout">
       <div className="auth-copy"><div className="eyebrow"><span className="pulse-dot"/> شروعی تازه، هر روز</div><h1>قدم‌های کوچک.<br/><em>تغییرهای ماندگار.</em></h1><p>راهی آرام‌تر برای ساخت عادت‌هایی که زندگی‌ات را پیش می‌برند؛ بدون فشار برای بی‌نقص بودن.</p><div className="auth-proof"><div className="proof-icon"><Focus size={18}/></div><span>پیوستگی را به بخشی طبیعی از زندگی تبدیل کن.</span></div></div>
       <motion.div initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} className="auth-card glass-panel">
@@ -167,7 +167,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="mini-card"><div className="mini-card-icon"><Zap size={16}/></div><b>ریتم خودت را حفظ کن</b><p>قدم‌های کوچک روی هم جمع می‌شوند. امروز حاضر باش.</p><div className="mini-progress"><span style={{width: completion+"%"}}/></div></div><button className="profile-row" onClick={logout}><div className="profile-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div><div className="profile-info"><b>{user.name || "حساب کاربری"}</b><small>{user.email}</small></div><LogOut size={16}/></button></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div className="crumb">محیط کار <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="date-chip"><CalendarDays size={15}/>{new Date().toLocaleDateString("fa-IR",{weekday:"short",month:"short",day:"numeric"})}</div><button className="icon-btn" onClick={()=>setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><div className="top-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div></div></header>
+      <header className="topbar"><div className="crumb">محیط کار <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="creator-credit">ساخته شده توسط <a href="https://parsapourakbari.ir" target="_blank" rel="noopener noreferrer">پارسا پوراکبری</a></span><div className="date-chip"><CalendarDays size={15}/>{new Date().toLocaleDateString("fa-IR",{weekday:"short",month:"short",day:"numeric"})}</div><button className="icon-btn" onClick={()=>setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><div className="top-avatar">{(user.name || user.email || "H")[0].toUpperCase()}</div></div></header>
       <div className="content-wrap">
         {error && <div className="toast-error">{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
         <AnimatePresence mode="wait">
