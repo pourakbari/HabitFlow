@@ -34,7 +34,7 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
   const [email, setEmail] = useState("");
-  const [password, setرمز عبور] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<Log[]>([]);
@@ -141,7 +141,7 @@ export default function Home() {
         <form onSubmit={submitAuth} className="auth-form">
           {authMode === "signup" && <label>نام شما<input value={name} onChange={e=>setName(e.target.value)} placeholder="نامتان را وارد کنید"/></label>}
           <label>نشانی ایمیل<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-          <label>رمز عبور<input type="password" minLength={8} required value={password} onChange={e=>setرمز عبور(e.target.value)} placeholder="حداقل ۸ نویسه"/></label>
+          <label>رمز عبور<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۸ نویسه"/></label>
           {error && <div className="error-msg">{error}</div>}
           {!clientReady && <div className="error-msg">Appwrite is not configured yet. Add the public environment variables in Vercel.</div>}
           <button className="primary-btn full" disabled={busy || !clientReady}>{busy ? "لطفاً صبر کنید…" : authMode === "signup" ? "ساخت حساب" : "ورود"} <ArrowRight size={17}/></button>
